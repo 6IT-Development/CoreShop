@@ -72,7 +72,7 @@ Related files: [TODO-1-CRITICAL.md](TODO-1-CRITICAL.md), [TODO-2-BUGS.md](TODO-2
   - Performance: `generateSlugsForSite()` is called once per language **and** per site on every save, each with at least one `resolveSlug()` query (`DataObjectSiteSlugGenerator.php:43`). Load the site list once per request (or inject a site repository), skip sites when the generated slug cannot differ (no listener changed it), and skip the whole generation when neither the name nor the slugs changed (`$object->isFieldDirty()`).
   - `SluggableLinkGenerator::generate()` (`:35-76`): `getMainRequest()` is called three times; use `$request = $this->requestStack->getMainRequest()` once, `$siteId = $site?->getId() ?? 0`, and `array_find()` for the site / fallback lookup. Document the supported `$params` keys (`_locale`, `site`) as an array shape.
   - Remove the `@psalm-suppress InternalMethod` comments (`DataObjectSiteSlugGenerator.php:42`, `DataObjectSlugGenerator.php:72,75`) and avoid the `@internal` Pimcore APIs they hide (`UrlSlug::resolveSlug()`, `Concrete::retrieveSlugData()`), or wrap them in one adapter class so a Pimcore upgrade only touches one place.
-  - **(dependent)** `DataObject/InheritanceHelper::useInheritedValues()` used at `DataObjectSlugGenerator.php:46-49` restores the inheritance flag without `try/finally` (Notification TODO-2 cross-reference); fix it when `DataObject/` is scanned.
+  - **(dependent)** `DataObject/InheritanceHelper::useInheritedValues()` used at `DataObjectSlugGenerator.php:46-49` restored the inheritance flag without `try/finally` (Notification TODO-2 cross-reference); fixed in `c1d151d6e` (v2.1.4, TODO-2 **PB-15**).
 
 ---
 
@@ -156,6 +156,7 @@ Related files: [TODO-1-CRITICAL.md](TODO-1-CRITICAL.md), [TODO-2-BUGS.md](TODO-2
 Scope and markers: see the `DataObject/` section of [TODO-1-CRITICAL.md](TODO-1-CRITICAL.md).
 
 ### PI-15 — One scoped-state helper instead of five copies; remove the unused / confusing ones
+- **Status:** partly done — only the `try/finally` part, as five separate fixes (`c1d151d6e`, v2.1.4, TODO-2 **PB-15**). Still open: the shared generic implementation, the deprecations / renames, `Version::isEnabled()`, native return types and `final` classes.
 - **Where:** `DataObject/{InheritanceHelper,LocaleFallbackHelper,LocalizedFallbackHelper,UnpublishedHelper,VersionHelper}.php`.
 - **Fix:**
   - One private generic implementation (`@template T`, `@param \Closure(): T $function`, `@return T`) with `try/finally` (TODO-2 **PB-15**); the public static methods stay as thin wrappers for BC. Accept `callable` instead of `\Closure` (first-class callables `$this->save(...)` work with both, but `callable` also takes `[$obj, 'm']`).

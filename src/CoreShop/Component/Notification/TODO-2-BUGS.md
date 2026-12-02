@@ -13,6 +13,7 @@ Related files: [TODO-1-CRITICAL.md](TODO-1-CRITICAL.md), [TODO-3-IMPROVEMENTS.md
 ## Worker state (long-running `messenger:consume`)
 
 ### B-01 — (dependent) An exception while sending a mail leaves Pimcore's "inherited values" switch on for every later message in the same worker
+- **Status:** fixed (`c1d151d6e`, v2.1.4) — `InheritanceHelper::useInheritedValues()` restores the flag in a `finally` (as do the other four helpers, Pimcore component TODO-2 **PB-15**). No change was needed in `MailActionProcessor`.
 - **Where:** `Rule/Action/MailActionProcessor.php:66-68` (`InheritanceHelper::useInheritedValues(fn () => $this->mailProcessor->sendMail(…))`). Cause: `Component/Pimcore/DataObject/InheritanceHelper.php:29-38` (backup → set → `$function()` → restore, **no `try` / `finally`**).
 - **Problem:**
   - If `sendMail()` throws (SMTP down, Twig error in the mail document, missing template variable, `PRE_MAIL_SEND` listener error), the line that restores `AbstractObject::setGetInheritedValues($backup)` is never reached.

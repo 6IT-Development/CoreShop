@@ -179,7 +179,7 @@ Related files: [TODO-1-CRITICAL.md](TODO-1-CRITICAL.md), [TODO-3-IMPROVEMENTS.md
   - Lock order: a writer must not take other locks between `lockCart()` and `persistCart()`.
   - Unverified without `vendor/`: that `getById($id, ['force' => true])` puts the fresh object into Pimcore's runtime cache (the contexts that load the cart through the repository rely on it), and the generated accessors of the numeric `persistVersion` field. Linted only, not run.
 - **Where:** `Manager/CartManager.php:79-266`, `Resources/config/services.yml` (CartManager), `Component/Order/Manager/CartLockManagerInterface.php`, `FrontendBundle/Controller/{Cart,Checkout,Currency}Controller.php`.
-- **Problem:** one persist is 2N+2 separate saves. Concurrent add-to-cart requests (double-click, two tabs, AJAX) overwrite each other's `items` relation, so items vanish from the cart and stay behind as orphan child objects. If the processor throws, items are left with stale totals. The missing `finally` in `VersionHelper` is already tracked as Notification Component TODO-2 **B-01**.
+- **Problem:** one persist is 2N+2 separate saves. Concurrent add-to-cart requests (double-click, two tabs, AJAX) overwrite each other's `items` relation, so items vanish from the cart and stay behind as orphan child objects. If the processor throws, items are left with stale totals. The missing `finally` in `VersionHelper` is already tracked as Notification Component TODO-2 **B-01** (fixed in v2.1.4, `c1d151d6e`).
 - **Fix:** take a Symfony Lock per cart around modify+persist, and wrap the saves in a transaction.
 
 ## State resolvers and workflows

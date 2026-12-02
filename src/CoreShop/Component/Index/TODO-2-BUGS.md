@@ -111,6 +111,7 @@ Related files: [TODO-1-CRITICAL.md](TODO-1-CRITICAL.md), [TODO-3-IMPROVEMENTS.md
 - **Fix direction:** make `IteratorInterpreter` implement `LocalizedInterpreterInterface` and forward `interpretForLanguage()` to localized children (same pattern as `LocalizedNestedInterpreter`). Reject localized children inside `nested`/`iterator` when the column is saved (form validation), with a clear message. Validate the configuration keys with `Assert::keyExists()` and `?? []`.
 
 ### B-11 — Getters call methods without checking that they exist, read configuration keys blindly, and index localized classification-store values only in the default language
+- **Status:** partly fixed — only the global fallback flag leak: `LocaleFallbackHelper::useFallbackValues()` restores `Localizedfield::setGetFallbackValues()` in a `finally` (`c1d151d6e`, v2.1.4). Still open: the `method_exists()` / `isset()` guards in the getters and the localized classification-store values.
 - **Where:**
   - `Getter/LocalizedFieldGetter.php:35-45`: `$object->$getter($locale)` with no `method_exists()`.
   - `Getter/FieldCollectionGetter.php:39-42`: `$config->getGetterConfig()['collectionField']` and `$object->$collectionContainerGetter()` with no checks. `:51`: `$columnConfig['className']` without `isset()`.

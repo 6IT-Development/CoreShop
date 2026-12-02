@@ -176,5 +176,6 @@ Related files: [TODO-1-CRITICAL.md](TODO-1-CRITICAL.md), [TODO-2-BUGS.md](TODO-2
 - Behat: generate variants via the admin endpoint and assert that publishing a subset sets a **published** main variant (TODO-1 **C-03**).
 
 ### I-18 — **(dependent)** `InheritanceHelper::useInheritedValues()` does not restore the flag when the closure throws
+- **Status:** fixed (`c1d151d6e`, v2.1.4) — the helper restores the flag in a `finally`; `ProductListener` needed no change.
 - **Where:** `Component/Pimcore/DataObject/InheritanceHelper.php:29-38`, used in `EventListener/ProductListener.php:74-76`
 - If `getName()` throws (for example a broken localized field), `getGetInheritedValues` stays `false` for the rest of the request or worker run, and every later getter ignores inheritance. Wrap the call in `try { … } finally { setGetInheritedValues($backup); }`.

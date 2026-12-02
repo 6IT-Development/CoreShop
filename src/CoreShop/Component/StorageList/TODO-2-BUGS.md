@@ -38,6 +38,7 @@ Related files: [TODO-1-CRITICAL.md](TODO-1-CRITICAL.md), [TODO-3-IMPROVEMENTS.md
 - **Fix:** only set parent + key when `$item->getId() === null` (or the parent is not below the list); save each item once; resolve the date folder only when the list has no id. See TODO-3 **CI-09** for the full rewrite.
 
 ### CB-04 — `persist()` of a new list is not atomic and can leave versioning disabled globally — (plausible) (dependent)
+- **Status:** partly fixed — the versioning leak is gone (`c1d151d6e`, v2.1.4: `VersionHelper::useVersioning()` restores in a `finally`). Still open: the DB transaction around `persist()` and the specific exception type instead of `\Exception`.
 - **Where:** `Manager/StorageListPimcoreModelManager.php:45-86`; `Component/Pimcore/DataObject/VersionHelper.php` (`useVersioning()` restores `Version::$disabled` without `try/finally`).
 - **Effect:**
   - New list: `setItems([])` → `save()` (list exists, empty) → items are saved one by one → `setItems($tempItems)` → `save()`. Any exception in between leaves an **empty** list in the DB and the already-saved items orphaned in its folder; the session already points to the empty list on the next response.

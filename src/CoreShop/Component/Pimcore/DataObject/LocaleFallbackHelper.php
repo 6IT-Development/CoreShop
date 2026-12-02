@@ -31,10 +31,11 @@ class LocaleFallbackHelper
         $backup = DataObject\Localizedfield::getGetFallbackValues();
         DataObject\Localizedfield::setGetFallbackValues($useFallback);
 
-        $result = $function();
 
-        DataObject\Localizedfield::setGetFallbackValues($backup);
-
-        return $result;
+        try {
+            return $function();
+        } finally {
+            DataObject\Localizedfield::setGetFallbackValues($backup);
+        }
     }
 }
